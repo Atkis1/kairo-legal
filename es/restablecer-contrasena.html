@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nueva contraseña · Kairo Tasks</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="icon" href="../icon.png">
+<style>.box{max-width:440px}.box input{width:100%;padding:10px 12px;margin:.3em 0 1em;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--fg)}.box button{border:0;cursor:pointer;font:inherit}.err{color:#c0392b}.ok{color:#1e8e3e}</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../index.html"><img src="../icon.png" alt="">Kairo Tasks</a></div></header>
+<main class="wrap">
+<div class="box">
+<h1>Elige una contraseña nueva</h1>
+<div id="wait"><p class="meta">Comprobando tu enlace…</p></div>
+<form id="form" hidden>
+<label for="pw">Contraseña nueva (mínimo 8 caracteres)</label>
+<input id="pw" type="password" autocomplete="new-password" minlength="8" required>
+<label for="pw2">Repítela</label>
+<input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
+<button class="btn" type="submit" id="save">Guardar contraseña</button>
+<p id="msg" class="err" role="status"></p>
+</form>
+<div id="done" hidden>
+<p class="ok"><strong>Listo, tu contraseña cambió.</strong></p>
+<p>Vuelve a Kairo Tasks e inicia sesión con tu contraseña nueva.</p>
+<p><a class="btn" href="kairotasks://home">Abrir Kairo Tasks</a></p>
+</div>
+<div id="bad" hidden>
+<p class="err" id="why">Este enlace ya no sirve.</p>
+<p>Los enlaces vencen y solo se usan una vez. En la app, en <strong>Cuenta</strong>, escribe tu correo y toca <strong>¿Olvidaste tu contraseña?</strong> para recibir otro.</p>
+</div>
+</div>
+</main>
+<footer><div class="wrap">Kairo Tasks · servameatkis@gmail.com</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://imxmaposqucuqvpkiwaa.supabase.co';
+  // Clave publicable (pública por diseño, la misma que lleva la app). Nunca pongas aquí la service_role.
+  var SUPABASE_KEY = 'sb_publishable_sfckiGrxJExb361bnxOiAw_yEWm8O3X';
+  var $ = function (id) { return document.getElementById(id); };
+  var hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  function bad(text) { $('wait').hidden = true; $('form').hidden = true; $('bad').hidden = false; if (text) $('why').textContent = text; }
+  if (hash.get('error') || hash.get('error_code')) { bad((hash.get('error_description') || 'Este enlace ya no sirve.').replace(/\+/g, ' ')); return; }
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: true, flowType: 'implicit' } });
+  var shown = false;
+  function ready() { if (shown) return; shown = true; $('wait').hidden = true; $('form').hidden = false; if (location.hash) history.replaceState(null, '', location.pathname); }
+  sb.auth.onAuthStateChange(function (event, session) { if (session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) ready(); });
+  setTimeout(function () { sb.auth.getSession().then(function (r) { if (r.data && r.data.session) ready(); else if (!shown) bad(); }); }, 1500);
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = $('pw').value, b = $('pw2').value;
+    if (a.length < 8) { $('msg').textContent = 'Usa al menos 8 caracteres.'; return; }
+    if (a !== b) { $('msg').textContent = 'Las contraseñas no coinciden.'; return; }
+    $('save').disabled = true; $('msg').textContent = '';
+    sb.auth.updateUser({ password: a }).then(function (r) {
+      $('save').disabled = false;
+      if (r.error) { $('msg').textContent = /different|same/i.test(r.error.message) ? 'Elige una contraseña distinta a la anterior.' : /weak|short|characters/i.test(r.error.message) ? 'Esa contraseña es muy débil. Prueba con otra más larga.' : 'No se pudo guardar: ' + r.error.message; return; }
+      sb.auth.signOut();
+      $('form').hidden = true; $('done').hidden = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

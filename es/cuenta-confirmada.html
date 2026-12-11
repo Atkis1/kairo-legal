@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cuenta confirmada · Kairo Tasks</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="icon" href="../icon.png">
+<style>.box{max-width:440px}.box input{width:100%;padding:10px 12px;margin:.3em 0 1em;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--fg)}.box button{border:0;cursor:pointer;font:inherit}.err{color:#c0392b}.ok{color:#1e8e3e}</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../index.html"><img src="../icon.png" alt="">Kairo Tasks</a></div></header>
+<main class="wrap">
+<div id="ok">
+<h1>¡Listo! Tu cuenta quedó confirmada</h1>
+<p>Ya puedes volver a <strong>Kairo Tasks</strong> e iniciar sesión con tu correo y contraseña.</p>
+<p><a class="btn" href="kairotasks://home">Abrir Kairo Tasks</a></p>
+<p class="meta">Si el botón no abre la app, ábrela tú desde el menú de tu teléfono.</p>
+</div>
+<div id="bad" hidden>
+<h1>Este enlace ya no sirve</h1>
+<p class="err" id="why"></p>
+<p>Los enlaces de confirmación vencen y solo se pueden usar una vez. Abre <strong>Kairo Tasks</strong>, intenta iniciar sesión y toca <strong>Reenviar correo</strong> para recibir uno nuevo. Si ya lo habías confirmado, solo inicia sesión.</p>
+<p><a class="btn" href="kairotasks://home">Abrir Kairo Tasks</a></p>
+</div>
+</main>
+<footer><div class="wrap">Kairo Tasks · servameatkis@gmail.com</div></footer>
+<script>
+(function () {
+  var p = new URLSearchParams((location.hash || '').replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+  if (p.get('error') || p.get('error_code')) {
+    document.getElementById('ok').hidden = true;
+    document.getElementById('bad').hidden = false;
+    document.getElementById('why').textContent = (p.get('error_description') || p.get('error') || '').replace(/\+/g, ' ');
+  }
+  if (location.hash) history.replaceState(null, '', location.pathname);
+})();
+</script>
+</body>
+</html>
